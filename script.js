@@ -25,6 +25,15 @@ const QUESTIONS = [
       { value: 3, text: "I'd turn right around if I crossed two random mysterious paths in the middle of nowhere." },
       { value: 4, text: "Is calling an Uber an option?" }
     ]
+  },
+  {
+    prompt: "Almost finished. Suppose a stranger slips a sealed envelope into your coat with no name on it. What do you do?",
+    options: [
+      { value: 1, text: "Open it just a peek—could be a ball invitation." },
+      { value: 2, text: "Why would I touch some random envelope..." },
+      { value: 3, text: "Keep it closed... no, I'd open it—or what if it's a trap? I don't want it." },
+      { value: 4, text: "Is the mysterious person Mads Mikkelsen? Asking for a friend." }
+    ]
   }
 ];
 
@@ -45,14 +54,14 @@ const PALM_LINES = {
 
 const CARD_DECK = [
   { name: "The Moon", glyph: "☾", slot: "Shadow" },
-  { name: "The Hermit", glyph: " lanterns", slot: "Solitude" },
+  { name: "The Hermit", glyph: "🕯", slot: "Solitude" },
   { name: "The Star", glyph: "✦", slot: "Guidance" },
   { name: "The Tower", glyph: "⚡", slot: "Shift" },
   { name: "Temperance", glyph: "⚖", slot: "Balance" },
   { name: "The Fool", glyph: "☀", slot: "Detour" },
   { name: "High Priestess", glyph: "☽", slot: "Intuition" },
   { name: "Judgement", glyph: "✧", slot: "Awakening" }
-].map((c) => (c.glyph === " lanterns" ? { ...c, glyph: "🕯" } : c));
+];
 
 const ENDINGS = {
   1: {
@@ -88,11 +97,11 @@ const ENDINGS = {
     summary: "You don't need a crystal ball to handle your own life—just take what resonates and leave the rest."
   },
   tie: {
-    badge: "PATH V • UNREADABLE TIE",
+    badge: "PATH V • SPLIT SIGNAL",
     title: "THE UNREADABLE",
     crystal: "Moonstone",
     crystalDesc: "Balances shifting moods and keeps you centered when you're pulled in every direction.",
-    readerComment: "Three answers, three completely different energies. You keep everyone guessing—even me.",
+    readerComment: "Your answers pull in more than one direction at once. You keep everyone guessing—even me.",
     summary: "You refuse to fit inside one box. Stay unpredictable."
   }
 };
@@ -104,6 +113,7 @@ let tracedLines = new Set();
 let drawnCards = [];
 
 // DOM Elements
+const sparkleField = document.getElementById("sparkle-field");
 const entryScreen = document.getElementById("entry-screen");
 const loadingScreen = document.getElementById("loading-screen");
 const gameScreen = document.getElementById("game-screen");
@@ -130,6 +140,23 @@ const crystalName = document.getElementById("crystal-name");
 const crystalDesc = document.getElementById("crystal-desc");
 const summaryNote = document.getElementById("summary-note");
 const replayBtn = document.getElementById("replay-btn");
+
+function spawnSparkles(count = 26) {
+  if (!sparkleField) return;
+  const glyphs = ["✦", "✧", "⋆", "·"];
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("span");
+    dot.className = "sparkle-dot";
+    dot.textContent = glyphs[i % glyphs.length];
+    dot.style.left = `${Math.random() * 100}%`;
+    dot.style.top = `${Math.random() * 100}%`;
+    dot.style.fontSize = `${10 + Math.random() * 10}px`;
+    dot.style.setProperty("--dur", `${2.4 + Math.random() * 3.2}s`);
+    dot.style.setProperty("--delay", `${Math.random() * 3}s`);
+    dot.style.setProperty("--peak", `${0.4 + Math.random() * 0.5}`);
+    sparkleField.appendChild(dot);
+  }
+}
 
 function setDialogue(text, showArrow = false) {
   dialogueText.textContent = text;
@@ -247,7 +274,6 @@ function enterFinaleStage() {
 
   drawnCards = pickThreeCards();
 
-  // Render copyable card chips at the top
   chipList.innerHTML = "";
   drawnCards.forEach((card) => {
     const chip = document.createElement("button");
@@ -259,7 +285,6 @@ function enterFinaleStage() {
     chipList.appendChild(chip);
   });
 
-  // Render the 3 cards in the spread
   cardsSpread.innerHTML = "";
   drawnCards.forEach((card) => {
     const cardEl = document.createElement("div");
@@ -296,7 +321,9 @@ async function copyCardName(name) {
   }, 1800);
 }
 
-// Event Listeners
+// Init
+spawnSparkles(26);
+
 enterBtn.addEventListener("click", () => {
   showScreen(loadingScreen);
   setTimeout(() => {
